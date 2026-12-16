@@ -84,6 +84,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.extended_location_custom_locations : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.extended_location_custom_locations : (
         can(regex("^[a-zA-Z0-9][a-zA-Z0-9-.]{0,252}$", v.namespace))
       )
     ])
@@ -92,10 +100,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.extended_location_custom_locations : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.host_resource_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.extended_location_custom_locations : (
         v.host_type == null || (contains(["Kubernetes"], v.host_type))
       )
     ])
-    error_message = "must be one of: Kubernetes"
+    error_message = "must be one of: \"Kubernetes\""
   }
   validation {
     condition = alltrue([
@@ -121,6 +137,6 @@ EOT
     ])
     error_message = "must be valid base64"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
